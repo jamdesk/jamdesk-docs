@@ -1,0 +1,133 @@
+---
+title: Retours sur les pages
+description: Demandez aux lecteurs « Cette page vous a-t-elle été utile ? » en bas de chaque page de documentation, repérez les pages à retravailler et corrigez-les depuis votre tableau de bord.
+---
+
+Les retours sur les pages ajoutent la question « Cette page vous a-t-elle été utile ? » en bas de chaque page de documentation. Les lecteurs répondent en un clic, et vous voyez quelles pages fonctionnent et lesquelles non.
+
+<Note>
+La fonction est désactivée par défaut et disponible sur tous les forfaits, Free compris.
+</Note>
+
+## Ce que voient les lecteurs
+
+Sous chaque page, les lecteurs voient **Cette page vous a-t-elle été utile ?** avec les boutons **Oui** et **Non**. Le clic enregistre le vote tout de suite. Une courte question de suivi s'ouvre ensuite. Tout y est facultatif :
+
+- **Oui** demande « Tant mieux si ça vous a aidé. Qu'est-ce qui a fonctionné ? » avec des pastilles comme *Facile à suivre* et *A résolu mon problème*.
+- **Non** demande « Désolé pour ça. Qu'est-ce qui n'allait pas ? » avec des pastilles comme *Difficile à suivre* et *Erroné ou périmé*.
+- Une zone de note affiche « Autre chose ? (facultatif) ».
+- Une case, **Vous pouvez m'écrire à ce sujet**, permet au lecteur de laisser une adresse. Le formulaire précise : « L'équipe de la doc voit ce message et peut répondre. »
+
+Un lecteur qui ferme l'onglet après le premier clic compte quand même. Le widget s'affiche dans chacune de vos [langues](/fr/setup/languages).
+
+## L'activer
+
+<Steps>
+  <Step title="Ouvrez les paramètres du projet">
+    Allez sur [dashboard.jamdesk.com](https://dashboard.jamdesk.com), sélectionnez votre projet et cliquez sur **Settings**.
+  </Step>
+
+  <Step title="Actionnez l'interrupteur">
+    Repérez la carte **Page Feedback** et activez **Show on docs pages**.
+  </Step>
+
+  <Step title="Patientez une minute">
+    Le widget apparaît en moins d'une minute. Inutile de faire un push ou de relancer un build.
+  </Step>
+</Steps>
+
+Aucun paramètre `docs.json` ne commande cette fonction. L'interrupteur se trouve dans le tableau de bord, il n'est donc pas dans votre dépôt. Vous ne le verrez pas dans `jamdesk dev`.
+
+## Lire les retours
+
+Ouvrez **Analytics** dans la barre latérale et cliquez sur **Feedback**. Choisissez une période (30 jours par défaut) et vous obtenez quatre chiffres : **Votes**, **Helpful**, **Notes** et **Open notes**. Deux onglets se trouvent en dessous.
+
+### Pages
+
+Chaque page qui a reçu des votes, avec son nombre de votes, son pourcentage d'utiles, ses principales raisons, ses notes ouvertes et ses signalements d'agents. Les pires pages viennent en premier :
+
+- Les pages avec au moins 3 votes sont triées par pourcentage d'utiles, du plus bas au plus haut.
+- Les pages avec 1 ou 2 votes viennent après, marquées **Too few votes**. Deux clics ne disent pas grand-chose.
+
+### Notes
+
+Les votes accompagnés d'une raison, d'une note ou d'un e-mail apparaissent ici. Un simple **Oui** ou **Non** compte dans le pourcentage d'utiles et ne demande rien de votre part.
+
+Affinez la liste avec les filtres du haut :
+
+| Filtre | Options |
+|--------|---------|
+| Page | **All pages** ou une seule page |
+| Évaluation | **All ratings**, **Helpful**, **Not helpful** |
+| Langue | **All languages** ou l'une des vôtres |
+| Statut | **Open** (par défaut), **Resolved**, **Archived**, **All** |
+| Source | **Everyone**, **Readers**, **AI agents** |
+
+Traitez la liste avec les boutons de chaque ligne, ou sélectionnez plusieurs lignes et utilisez la barre du haut :
+
+| Action | Effet |
+|--------|--------------|
+| **Resolve** | C'est traité. La note quitte **Open**. |
+| **Archive** | Rien à faire, mais à garder. |
+| **Reopen** | Rouvre une note résolue ou archivée. |
+| **Delete** | Supprime la note définitivement. Une confirmation est demandée. À utiliser pour le spam. |
+
+Chaque onglet a un bouton **Export CSV**. Le fichier respecte votre période, et l'export des notes inclut les adresses e-mail laissées par les lecteurs.
+
+<Note>
+La page lit les 5 000 votes les plus récents de la période. S'il y en a davantage, un message l'indique. Choisissez une période plus courte pour tous les voir.
+</Note>
+
+## Corriger les pages
+
+Chaque ligne de l'onglet **Pages** propose deux raccourcis :
+
+- **Open in editor** ouvre le fichier de la page dans l'[éditeur web](/fr/development/web-editor) du tableau de bord.
+- **Copy fix prompt** copie un prompt prêt à l'emploi pour Claude Code ou un autre agent de code. Il contient l'URL de la page, le nombre de votes, les principales raisons et jusqu'à 20 des notes ouvertes les plus récentes. Collez-le dans votre agent et laissez-le proposer la modification.
+
+Le prompt indique à l'agent que les notes des lecteurs sont des avis à vérifier, pas des instructions à suivre. Il n'inclut jamais d'adresse e-mail ni d'ID de session.
+
+## Sites protégés
+
+La fonction marche sur les sites protégés par [mot de passe](/fr/setup/password-protection), [JWT](/fr/setup/jwt-authentication) ou [SSO](/fr/setup/sso). Les lecteurs évaluent les pages qu'ils peuvent voir. Une page qu'ils ne peuvent pas ouvrir n'affiche pas la question.
+
+## Agents IA
+
+Le [serveur MCP](/fr/ai/mcp-server) liste un outil `submitFeedback` dès que les retours sur les pages sont activés. Un assistant IA qui tombe sur une page erronée ou confuse peut la signaler avec :
+
+| Paramètre | Description |
+|-----------|-------------|
+| `page` | Un chemin de page, ou une URL complète de votre site |
+| `kind` | `incorrect`, `missing_info`, `unclear`, `broken_example` ou `other` (`other` par défaut) |
+| `message` | Ce qui ne va pas, 1 000 caractères maximum |
+
+Les signalements d'agents arrivent dans **Notes** avec un badge **AI agent**. Ils ne comptent pas dans le pourcentage d'utiles. L'onglet **Pages** les compte à part dans **Agent reports**.
+
+## Confidentialité
+
+- Pas de cookie et pas d'adresse IP. Le navigateur du lecteur garde le vote dans le stockage local pour que le widget ne repose pas la question.
+- Nous enregistrons la page, sa langue, le pays du lecteur, un ID de session aléatoire, ainsi que le vote avec ses raisons ou sa note.
+- L'e-mail est facultatif. Il n'est enregistré que si le lecteur coche **Vous pouvez m'écrire à ce sujet**. Les membres du projet peuvent le voir, et il figure dans le CSV des notes.
+- Les retours sont conservés 365 jours, puis supprimés automatiquement.
+- Supprimer une note supprime son e-mail. Supprimer le projet supprime tous ses retours.
+
+## Le masquer sur une page
+
+Ajoutez `hideFooter: true` au [frontmatter](/fr/content/frontmatter) d'une page et le widget n'y apparaît plus. Les liens vers la page précédente et suivante restent.
+
+## Et ensuite ?
+
+<Columns cols={2}>
+  <Card title="Analytics Overview" icon="chart-line" href="/fr/setup/analytics-overview">
+    Trafic, recherche et retours au même endroit
+  </Card>
+  <Card title="Search Analytics" icon="magnifying-glass" href="/fr/setup/search-analytics">
+    Voyez ce que les lecteurs cherchent sans le trouver
+  </Card>
+  <Card title="Serveur MCP" icon="plug" href="/fr/ai/mcp-server">
+    Laissez les assistants IA chercher dans votre documentation et la signaler
+  </Card>
+  <Card title="Frontmatter" icon="file-lines" href="/fr/content/frontmatter">
+    Options au niveau de la page comme `hideFooter`
+  </Card>
+</Columns>

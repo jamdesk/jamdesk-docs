@@ -1,0 +1,133 @@
+---
+title: Feedback de página
+description: Pergunte aos leitores "Esta página foi útil?" no fim de cada página da documentação, veja quais páginas precisam de trabalho e corrija-as pelo painel.
+---
+
+O feedback de página coloca a pergunta "Esta página foi útil?" no fim de cada página da documentação. Os leitores respondem com um clique, e você vê quais páginas funcionam e quais não.
+
+<Note>
+Vem desativado por padrão e está disponível em todos os planos, inclusive no Free.
+</Note>
+
+## O que os leitores veem
+
+Abaixo de cada página, os leitores veem **Esta página foi útil?** com os botões **Sim** e **Não**. O clique registra o voto na hora. Depois abre um breve acompanhamento. Tudo nele é opcional:
+
+- **Sim** pergunta "Que bom que ajudou. O que funcionou?" com opções como *Fácil de acompanhar* e *Resolveu meu problema*.
+- **Não** pergunta "Sentimos muito. O que deu errado?" com opções como *Difícil de acompanhar* e *Errada ou desatualizada*.
+- Uma caixa de nota diz "Mais alguma coisa? (opcional)".
+- Uma caixa de seleção, **Podem me responder por e-mail sobre isso**, deixa o leitor informar um endereço. O formulário diz "A equipe da documentação vê isso e pode responder."
+
+Um leitor que fecha a aba depois do primeiro clique conta mesmo assim. O widget aparece em cada um dos seus [idiomas](/pt/setup/languages).
+
+## Ative
+
+<Steps>
+  <Step title="Abra as configurações do projeto">
+    Acesse [dashboard.jamdesk.com](https://dashboard.jamdesk.com), selecione seu projeto e clique em **Settings**.
+  </Step>
+
+  <Step title="Ligue a chave">
+    Encontre o cartão **Page Feedback** e ative **Show on docs pages**.
+  </Step>
+
+  <Step title="Espere um minuto">
+    O widget aparece em até um minuto. Você não precisa fazer push nem refazer o build.
+  </Step>
+</Steps>
+
+Não existe uma configuração no `docs.json` para isso. A chave fica no painel, então ela não está no seu repositório. Ela não aparece no `jamdesk dev`.
+
+## Leia o feedback
+
+Abra **Analytics** na barra lateral e clique em **Feedback**. Escolha um intervalo de datas (o padrão é 30 dias) e você verá quatro números: **Votes**, **Helpful**, **Notes** e **Open notes**. Abaixo há duas abas.
+
+### Pages
+
+Cada página que recebeu votos, com o número de votos, a porcentagem de úteis, os principais motivos, as notas abertas e os relatórios de agentes. As piores páginas vêm primeiro:
+
+- Páginas com pelo menos 3 votos são ordenadas pela porcentagem de úteis, da menor para a maior.
+- Páginas com 1 ou 2 votos vêm depois, marcadas como **Too few votes**. Dois cliques não dizem muito.
+
+### Notes
+
+Os votos que vieram com um motivo, uma nota ou um e-mail aparecem aqui. Um simples **Sim** ou **Não** conta na porcentagem de úteis e não exige nada de você.
+
+Reduza a lista com os filtros no topo:
+
+| Filtro | Opções |
+|--------|---------|
+| Página | **All pages** ou uma única página |
+| Avaliação | **All ratings**, **Helpful**, **Not helpful** |
+| Idioma | **All languages** ou um dos seus |
+| Status | **Open** (o padrão), **Resolved**, **Archived**, **All** |
+| Origem | **Everyone**, **Readers**, **AI agents** |
+
+Percorra a lista com os botões de cada linha, ou selecione várias linhas e use a barra no topo:
+
+| Ação | O que faz |
+|--------|--------------|
+| **Resolve** | Você já tratou. Sai de **Open**. |
+| **Archive** | Não precisa de ação, mas vale guardar. |
+| **Reopen** | Traz de volta uma nota resolvida ou arquivada. |
+| **Delete** | Remove a nota para sempre. Pede confirmação antes. Use para spam. |
+
+Cada aba tem um botão **Export CSV**. O arquivo respeita o seu intervalo de datas, e a exportação de notas inclui os e-mails que os leitores deixaram.
+
+<Note>
+A página lê os 5.000 votos mais recentes do intervalo de datas. Se houver mais, um aviso informa. Escolha um intervalo menor para ver todos.
+</Note>
+
+## Corrija as páginas
+
+Cada linha da aba **Pages** tem dois atalhos:
+
+- **Open in editor** abre o arquivo dessa página no [editor web](/pt/development/web-editor) do painel.
+- **Copy fix prompt** copia um prompt pronto para o Claude Code ou outro agente de programação. Ele traz a URL da página, o número de votos, os principais motivos e até 20 das notas abertas mais recentes. Cole no seu agente e deixe que ele proponha a mudança.
+
+O prompt avisa o agente de que as notas dos leitores são opiniões a verificar, não instruções a seguir. Ele nunca inclui e-mail nem ID de sessão.
+
+## Sites protegidos
+
+Funciona em sites protegidos por [senha](/pt/setup/password-protection), [JWT](/pt/setup/jwt-authentication) ou [SSO](/pt/setup/sso). Os leitores avaliam as páginas que conseguem ver. Uma página que eles não conseguem abrir não mostra a pergunta.
+
+## Agentes de IA
+
+O [servidor MCP](/pt/ai/mcp-server) lista uma ferramenta `submitFeedback` sempre que o feedback de página está ativado. Um assistente de IA que encontra uma página errada ou confusa pode reportá-la com:
+
+| Parâmetro | Descrição |
+|-----------|-------------|
+| `page` | O caminho de uma página, ou uma URL completa do seu site |
+| `kind` | `incorrect`, `missing_info`, `unclear`, `broken_example` ou `other` (o padrão é `other`) |
+| `message` | O que está errado, até 1.000 caracteres |
+
+Os relatórios de agentes chegam em **Notes** com um selo **AI agent**. Eles não contam na porcentagem de úteis. A aba **Pages** os conta à parte em **Agent reports**.
+
+## Privacidade
+
+- Sem cookie e sem endereço IP. O navegador do leitor guarda o voto no armazenamento local para o widget não perguntar duas vezes.
+- Guardamos a página, o idioma dela, o país do leitor, um ID de sessão aleatório e o voto com os motivos ou a nota.
+- O e-mail é opcional. Só é salvo quando o leitor marca **Podem me responder por e-mail sobre isso**. Os membros do projeto podem vê-lo, e ele aparece no CSV de notas.
+- O feedback é guardado por 365 dias e depois apagado automaticamente.
+- Excluir uma nota exclui o e-mail dela. Excluir o projeto remove todo o feedback.
+
+## Oculte em uma página
+
+Adicione `hideFooter: true` ao [frontmatter](/pt/content/frontmatter) de uma página e o widget não aparece nela. Os links para a página anterior e a seguinte continuam.
+
+## O que vem a seguir?
+
+<Columns cols={2}>
+  <Card title="Analytics Overview" icon="chart-line" href="/pt/setup/analytics-overview">
+    Tráfego, busca e feedback em um só lugar
+  </Card>
+  <Card title="Search Analytics" icon="magnifying-glass" href="/pt/setup/search-analytics">
+    Veja o que os leitores procuram sem encontrar
+  </Card>
+  <Card title="Servidor MCP" icon="plug" href="/pt/ai/mcp-server">
+    Deixe os assistentes de IA pesquisarem e reportarem sobre sua documentação
+  </Card>
+  <Card title="Frontmatter" icon="file-lines" href="/pt/content/frontmatter">
+    Opções no nível da página, como `hideFooter`
+  </Card>
+</Columns>

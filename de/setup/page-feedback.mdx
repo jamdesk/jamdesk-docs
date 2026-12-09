@@ -1,0 +1,133 @@
+---
+title: Seiten-Feedback
+description: Fragen Sie Leser am Ende jeder Dokumentationsseite „War diese Seite hilfreich?“, sehen Sie, welche Seiten Arbeit brauchen, und verbessern Sie sie direkt aus dem Dashboard.
+---
+
+Seiten-Feedback setzt die Frage „War diese Seite hilfreich?“ ans Ende jeder Dokumentationsseite. Leser antworten mit einem Klick, und Sie sehen, welche Seiten funktionieren und welche nicht.
+
+<Note>
+Es ist standardmäßig aus und in jedem Tarif verfügbar, auch in Free.
+</Note>
+
+## Was Leser sehen
+
+Unter jeder Seite sehen Leser **War diese Seite hilfreich?** mit den Schaltflächen **Ja** und **Nein**. Der Klick speichert die Stimme sofort. Danach öffnet sich eine kurze Nachfrage. Jeder Teil davon ist optional:
+
+- Bei **Ja** fragt das Formular „Schön, dass es geholfen hat. Was hat gepasst?“ und bietet Chips wie *Leicht verständlich* und *Hat mein Problem gelöst*.
+- Bei **Nein** fragt es „Das tut uns leid. Was ist schiefgelaufen?“ und bietet Chips wie *Schwer verständlich* und *Falsch oder veraltet*.
+- Ein Notizfeld fragt „Noch etwas? (optional)“.
+- Über ein Kontrollkästchen, **Rückfragen per E-Mail sind in Ordnung**, kann der Leser eine Adresse hinterlassen. Im Formular steht: „Das Docs-Team sieht dies und antwortet gegebenenfalls.“
+
+Wer nach dem ersten Klick den Tab schließt, zählt trotzdem. Das Widget erscheint in jeder Ihrer [Sprachen](/de/setup/languages).
+
+## Einschalten
+
+<Steps>
+  <Step title="Projekteinstellungen öffnen">
+    Gehen Sie zu [dashboard.jamdesk.com](https://dashboard.jamdesk.com), wählen Sie Ihr Projekt und klicken Sie auf **Settings**.
+  </Step>
+
+  <Step title="Schalter umlegen">
+    Suchen Sie die Karte **Page Feedback** und schalten Sie **Show on docs pages** ein.
+  </Step>
+
+  <Step title="Eine Minute warten">
+    Das Widget erscheint innerhalb einer Minute. Sie müssen nichts pushen und nichts neu bauen.
+  </Step>
+</Steps>
+
+Dafür gibt es keine `docs.json`-Einstellung. Der Schalter liegt im Dashboard, deshalb steht er nicht in Ihrem Repository. In `jamdesk dev` sehen Sie ihn nicht.
+
+## Feedback auswerten
+
+Öffnen Sie **Analytics** in der Seitenleiste und klicken Sie auf **Feedback**. Wählen Sie einen Zeitraum (Standard sind 30 Tage), und Sie sehen vier Zahlen: **Votes**, **Helpful**, **Notes** und **Open notes**. Darunter liegen zwei Tabs.
+
+### Pages
+
+Jede Seite mit Stimmen, samt Stimmenzahl, Anteil hilfreicher Stimmen, häufigsten Gründen, offenen Notizen und Agent-Meldungen. Die schlechtesten Seiten stehen oben:
+
+- Seiten mit mindestens 3 Stimmen werden nach dem Anteil hilfreicher Stimmen sortiert, der niedrigste zuerst.
+- Seiten mit 1 oder 2 Stimmen folgen danach und sind mit **Too few votes** markiert. Zwei Klicks sagen noch nicht viel.
+
+### Notes
+
+Stimmen mit einem Grund, einer Notiz oder einer E-Mail erscheinen hier. Ein reines **Ja** oder **Nein** zählt zum Anteil hilfreicher Stimmen und verlangt nichts von Ihnen.
+
+Grenzen Sie die Liste mit den Filtern oben ein:
+
+| Filter | Optionen |
+|--------|---------|
+| Seite | **All pages** oder eine einzelne Seite |
+| Bewertung | **All ratings**, **Helpful**, **Not helpful** |
+| Sprache | **All languages** oder eine Ihrer Sprachen |
+| Status | **Open** (Standard), **Resolved**, **Archived**, **All** |
+| Quelle | **Everyone**, **Readers**, **AI agents** |
+
+Arbeiten Sie die Liste mit den Zeilenschaltflächen ab, oder wählen Sie mehrere Zeilen aus und nutzen Sie die Leiste oben:
+
+| Aktion | Wirkung |
+|--------|--------------|
+| **Resolve** | Erledigt. Verschwindet aus **Open**. |
+| **Archive** | Kein Handlungsbedarf, aber aufhebenswert. |
+| **Reopen** | Holt eine erledigte oder archivierte Notiz zurück. |
+| **Delete** | Löscht die Notiz endgültig. Vorher kommt eine Rückfrage. Nutzen Sie es für Spam. |
+
+Jeder Tab hat einen Button **Export CSV**. Die Datei richtet sich nach Ihrem Zeitraum, und der Notizen-Export enthält die E-Mail-Adressen, die Leser hinterlassen haben.
+
+<Note>
+Die Seite liest die neuesten 5.000 Stimmen im Zeitraum. Gibt es mehr, weist ein Hinweis darauf hin. Wählen Sie einen kürzeren Zeitraum, um alle zu sehen.
+</Note>
+
+## Seiten verbessern
+
+Jede Zeile im Tab **Pages** hat zwei Abkürzungen:
+
+- **Open in editor** öffnet die Datei der Seite im [Web-Editor](/de/development/web-editor) des Dashboards.
+- **Copy fix prompt** kopiert einen fertigen Prompt für Claude Code oder einen anderen Coding-Agenten. Er enthält die Seiten-URL, die Stimmenzahl, die häufigsten Gründe und bis zu 20 der neuesten offenen Notizen. Fügen Sie ihn in Ihren Agenten ein und lassen Sie ihn die Änderung vorschlagen.
+
+Der Prompt sagt dem Agenten, dass Leser-Notizen Meinungen zum Prüfen sind und keine Anweisungen. Er enthält nie eine E-Mail-Adresse oder Sitzungs-ID.
+
+## Geschützte Sites
+
+Es funktioniert auf Sites mit [Passwort](/de/setup/password-protection), [JWT](/de/setup/jwt-authentication) oder [SSO](/de/setup/sso). Leser bewerten die Seiten, die sie sehen können. Eine Seite, die sie nicht öffnen können, zeigt die Frage nicht.
+
+## KI-Agenten
+
+Der [MCP-Server](/de/ai/mcp-server) listet ein Tool `submitFeedback`, sobald Seiten-Feedback eingeschaltet ist. Ein KI-Assistent, der eine falsche oder verwirrende Seite findet, kann sie so melden:
+
+| Parameter | Beschreibung |
+|-----------|-------------|
+| `page` | Ein Seitenpfad oder eine vollständige URL Ihrer Site |
+| `kind` | `incorrect`, `missing_info`, `unclear`, `broken_example` oder `other` (Standard ist `other`) |
+| `message` | Was nicht stimmt, bis zu 1.000 Zeichen |
+
+Agent-Meldungen landen in **Notes** mit dem Badge **AI agent**. Sie zählen nicht zum Anteil hilfreicher Stimmen. Der Tab **Pages** zählt sie separat unter **Agent reports**.
+
+## Datenschutz
+
+- Kein Cookie und keine IP-Adresse. Der Browser des Lesers merkt sich die Stimme im lokalen Speicher, damit das Widget nicht zweimal fragt.
+- Gespeichert werden die Seite, ihre Sprache, das Land des Lesers, eine zufällige Sitzungs-ID sowie die Stimme mit Gründen oder Notiz.
+- Die E-Mail ist freiwillig. Sie wird nur gespeichert, wenn der Leser **Rückfragen per E-Mail sind in Ordnung** ankreuzt. Projektmitglieder sehen sie, und sie steht im Notizen-CSV.
+- Feedback wird 365 Tage aufbewahrt und danach automatisch gelöscht.
+- Wer eine Notiz löscht, löscht auch ihre E-Mail. Wer das Projekt löscht, entfernt dessen gesamtes Feedback.
+
+## Auf einer Seite ausblenden
+
+Setzen Sie `hideFooter: true` im [Frontmatter](/de/content/frontmatter) einer Seite, dann bleibt das Widget dort aus. Die Links zur vorherigen und nächsten Seite bleiben.
+
+## Wie geht es weiter?
+
+<Columns cols={2}>
+  <Card title="Analytics Overview" icon="chart-line" href="/de/setup/analytics-overview">
+    Traffic, Suche und Feedback an einem Ort
+  </Card>
+  <Card title="Search Analytics" icon="magnifying-glass" href="/de/setup/search-analytics">
+    Sehen Sie, was Leser suchen und nicht finden
+  </Card>
+  <Card title="MCP-Server" icon="plug" href="/de/ai/mcp-server">
+    KI-Assistenten Ihre Doku durchsuchen und melden lassen
+  </Card>
+  <Card title="Frontmatter" icon="file-lines" href="/de/content/frontmatter">
+    Optionen auf Seitenebene wie `hideFooter`
+  </Card>
+</Columns>
