@@ -10,10 +10,10 @@ Diese Anleitung zeigt, wie Sie die Docs Search API mit den gängigsten Tools ver
 Der Fin AI Agent von Intercom unterstützt **Data Connectors**: externe Suchquellen, die Fin zusätzlich zu Ihren Intercom-Artikeln abfragt. Verbinden Sie die Docs Search API, damit Fin Fragen anhand Ihrer Jamdesk-Dokumentation beantworten kann.
 
 <Steps>
-  <Step title="API-Schlüssel erstellen">
+  <Step title="API-Schlüssel generieren">
     Gehen Sie im Jamdesk-Dashboard zu **Project Settings → API Keys** und klicken Sie auf **Generate Key**. Benennen Sie den Schlüssel „Intercom Fin“ und kopieren Sie den `jd_live_`-Schlüssel (insgesamt 40 Zeichen).
   </Step>
-  <Step title="Einstellungen des AI Agent in Intercom öffnen">
+  <Step title="KI-Agent-Einstellungen in Intercom öffnen">
     Gehen Sie in Intercom zu **AI Agent → Data Sources → Add Source → API**.
   </Step>
   <Step title="Connector konfigurieren">
@@ -28,9 +28,9 @@ Der Fin AI Agent von Intercom unterstützt **Data Connectors**: externe Suchquel
     | **Result path** | `results[*].content` |
   </Step>
   <Step title="Verbindung testen">
-    Verwenden Sie das integrierte Testwerkzeug von Intercom, um eine Beispielanfrage zu senden. Prüfen Sie, ob Fin relevante Passagen aus Ihrer Dokumentation zurückgibt.
+    Verwenden Sie das integrierte Testwerkzeug von Intercom, um eine Beispielabfrage zu senden. Prüfen Sie, ob Fin relevante Passagen aus Ihrer Dokumentation zurückgibt.
   </Step>
-  <Step title="Für Ihr Postfach aktivieren">
+  <Step title="Für Ihren Posteingang aktivieren">
     Aktivieren Sie den Data Connector in Ihrer Fin-Konfiguration. Fin zitiert Ihre Dokumentation nun in seinen Antworten auf Kundenfragen.
   </Step>
 </Steps>
@@ -43,10 +43,10 @@ Fin berücksichtigt das Feld `score`. Ergebnisse mit höherem Score erscheinen i
 
 ## Zendesk (MCP Server)
 
-Die KI-Funktionen von Zendesk akzeptieren MCP-Server als Wissensquellen. Verbinden Sie Ihre Dokumentation über den integrierten MCP-Server von Jamdesk mit den KI-Agenten von Zendesk. Es ist kein eigener Code erforderlich.
+Die KI-Funktionen von Zendesk akzeptieren MCP-Server als Wissensquellen. Verbinden Sie Ihre Dokumentation über den integrierten MCP-Server von Jamdesk mit den KI-Agents von Zendesk. Es ist kein eigener Code erforderlich.
 
 <Steps>
-  <Step title="MCP-Server-URL ermitteln">
+  <Step title="MCP-Server-URL finden">
     Ihr MCP-Server ist unter `https://your-project.jamdesk.app/_jd/mcp` erreichbar. Der MCP-Server benötigt keinen API-Schlüssel. Er verwendet die öffentliche Dokumentation Ihres Projekts.
   </Step>
   <Step title="MCP-Server in Zendesk hinzufügen">
@@ -61,14 +61,14 @@ Die KI-Funktionen von Zendesk akzeptieren MCP-Server als Wissensquellen. Verbind
 </Steps>
 
 <Info>
-Der MCP-Server stellt denselben Suchindex wie die Docs Search API bereit. Verwenden Sie die Docs Search API (mit einem `jd_live_`-Schlüssel), wenn Sie authentifizierten Zugriff, ratenbegrenzung pro Schlüssel oder die Möglichkeit zum Widerrufen benötigen.
+Der MCP-Server stellt denselben Suchindex bereit wie die Docs Search API. Verwenden Sie die Docs Search API (mit einem `jd_live_`-Schlüssel), wenn Sie authentifizierten Zugriff, ratenbegrenzung pro Schlüssel oder die Möglichkeit zum Widerrufen benötigen.
 </Info>
 
 ---
 
 ## Eigene Chatbots
 
-Fügen Sie der Dokumentationssuche jedem Chatbot oder jeder Web-App mit einem standardmäßigen `fetch`-Aufruf hinzu. CORS ist aktiviert. Browserbasierte Clients können die API direkt aufrufen, ohne einen Backend-Proxy.
+Fügen Sie Dokumentationssuche zu jedem Chatbot oder jeder Web-App mit einem Standard-`fetch`-Aufruf hinzu. CORS ist aktiviert. Browserbasierte Clients können die API direkt aufrufen, ohne einen Backend-Proxy.
 
 ```javascript
 async function searchDocs(query) {
@@ -122,8 +122,8 @@ async function answerFromDocs(userQuestion) {
 
   // 2. Pass context to Claude
   const message = await client.messages.create({
-    model: "claude-sonnet-4-5-20241022",
-    max_tokens: 1024,
+    model: "claude-sonnet-5-6",
+    max_tokens: 4096,
     messages: [
       {
         role: "user",
@@ -138,7 +138,8 @@ Question: ${userQuestion}`,
     ],
   });
 
-  return message.content[0].text;
+  // Thinking blocks can come before the text block
+  return message.content.find((block) => block.type === "text")?.text ?? "";
 }
 ```
 
@@ -146,7 +147,7 @@ Question: ${userQuestion}`,
 
 ## Slack-Bots
 
-Erstellen Sie einen Slack-Slash-Befehl `/docs`, der Ihre Dokumentation durchsucht und die Ergebnisse in einen beliebigen Kanal postet.
+Bauen Sie einen Slack-Slash-Befehl `/docs`, der Ihre Dokumentation durchsucht und die Ergebnisse in einen beliebigen Kanal postet.
 
 ```javascript
 import { App } from "@slack/bolt";
@@ -218,13 +219,13 @@ app.command("/docs", async ({ command, ack, respond }) => {
 })();
 ```
 
-Setzen Sie `JAMDESK_API_KEY` in den Umgebungsvariablen Ihrer Slack-App. Hinterlegen Sie den Schlüssel niemals direkt im Code.
+Setzen Sie `JAMDESK_API_KEY` in den Umgebungsvariablen Ihrer Slack-App. Hinterlegen Sie den Schlüssel niemals fest im Code.
 
 ---
 
 ## Hosting in Unterpfaden (Cloudflare Worker)
 
-Wenn Sie das [Subpfad-Hosting](/de/deploy/subpath-hosting) verwenden, um Ihre Dokumentation unter einem Pfad Ihrer Domain bereitzustellen (standardmäßig `/docs` oder einem eigenen Subpfad wie `/help`), leiten Sie die Route `/_api` ebenfalls über Ihren Cloudflare Worker weiter.
+Wenn Sie [Subpath-Hosting](/de/deploy/subpath-hosting) nutzen, um Ihre Dokumentation unter einem Pfad auf Ihrer Domain bereitzustellen (standardmäßig `/docs` oder ein benutzerdefinierter Subpath wie `/help`), leiten Sie die Route `/_api` ebenfalls über Ihren Cloudflare Worker weiter.
 
 Fügen Sie `/_api` dem Array `PROXY_PATHS` in Ihrem Worker hinzu, mit dem Pfadpräfix, das Sie im Dashboard konfiguriert haben:
 
@@ -236,8 +237,8 @@ const PROXY_PATHS = [
 ];
 ```
 
-Suchanfragen an `yoursite.com/_api/search` (bzw. `yoursite.com/help/_api/search` bei einem eigenen Subpfad) erreichen dann Ihre Jamdesk-Dokumentationsseite.
+Suchanfragen an `yoursite.com/_api/search` (bzw. `yoursite.com/help/_api/search` bei einem benutzerdefinierten Subpath) erreichen dann Ihre Jamdesk-Dokumentationsseite.
 
 <Warning>
-Die Route `/_api` erfordert unabhängig vom Routing eine Authentifizierung über Ihren `jd_live_`-API-Schlüssel. Das Weiterleiten über Cloudflare umgeht die Authentifizierung nicht.
+Die Route `/_api` erfordert unabhängig davon, wie die Anfrage weitergeleitet wird, eine Authentifizierung über Ihren `jd_live_`-API-Schlüssel. Das Proxying über Cloudflare umgeht die Authentifizierung nicht.
 </Warning>

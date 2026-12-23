@@ -1,23 +1,23 @@
 ---
 title: Integrações
-description: Conecte a API de Busca de Documentação do Jamdesk ao Intercom, Zendesk, Slack e chatbots personalizados. Guias passo a passo para cada integração.
+description: Conecte a API de busca de documentação Jamdesk ao Intercom, Zendesk, Slack e chatbots personalizados. Guias passo a passo para cada integração.
 ---
 
-Este guia mostra como conectar a API de Busca de Documentação às ferramentas mais comuns: Intercom, Zendesk, Slack e chatbots personalizados.
+Este guia mostra como conectar a API de busca de documentação às ferramentas mais comuns: Intercom, Zendesk, Slack e chatbots personalizados.
 
 ## Intercom (Fin AI Agent)
 
-O Fin AI Agent do Intercom oferece suporte a **Data Connectors**: fontes de busca externas que o Fin consulta junto com seus artigos do Intercom. Conecte a API de Busca de Documentação para que o Fin possa responder perguntas com base na sua documentação do Jamdesk.
+O Fin AI Agent do Intercom oferece suporte a **Data Connectors**: fontes de busca externas que o Fin consulta junto com seus artigos do Intercom. Conecte a API de busca de documentação para que o Fin responda perguntas a partir da sua documentação Jamdesk.
 
 <Steps>
   <Step title="Gerar uma chave de API">
-    No painel do Jamdesk, acesse **Project Settings → API Keys** e clique em **Generate Key**. Dê o nome "Intercom Fin" e copie a chave `jd_live_` (40 caracteres no total).
+    No painel Jamdesk, acesse **Project Settings → API Keys** e clique em **Generate Key**. Dê o nome "Intercom Fin" e copie a chave `jd_live_` (40 caracteres no total).
   </Step>
   <Step title="Abrir as configurações do AI Agent do Intercom">
     No Intercom, acesse **AI Agent → Data Sources → Add Source → API**.
   </Step>
   <Step title="Configurar o conector">
-    Informe os seguintes dados:
+    Insira os seguintes dados:
 
     | Campo | Valor |
     |-------|-------|
@@ -31,19 +31,19 @@ O Fin AI Agent do Intercom oferece suporte a **Data Connectors**: fontes de busc
     Use a ferramenta de teste integrada do Intercom para enviar uma consulta de exemplo. Verifique se o Fin retorna trechos relevantes da sua documentação.
   </Step>
   <Step title="Ativar para sua caixa de entrada">
-    Ative o data connector na configuração do Fin. Agora o Fin cita sua documentação nas respostas às perguntas dos clientes.
+    Ative o data connector na sua configuração do Fin. O Fin passa a citar sua documentação nas respostas às perguntas dos clientes.
   </Step>
 </Steps>
 
 <Info>
-O Fin respeita o campo `score`. Resultados com pontuação mais alta aparecem primeiro nas respostas. Trechos com pontuação abaixo de 0,7 normalmente não são utilizados.
+O Fin respeita o campo `score`. Resultados com pontuação mais alta aparecem primeiro nas respostas. Trechos com pontuação abaixo de 0,7 normalmente não são usados.
 </Info>
 
 ---
 
 ## Zendesk (MCP Server)
 
-Os recursos de IA do Zendesk aceitam servidores MCP como fontes de conhecimento. Conecte sua documentação aos agentes de IA do Zendesk por meio do servidor MCP integrado do Jamdesk. Não é necessário código personalizado.
+Os recursos de IA do Zendesk aceitam servidores MCP como fontes de conhecimento. Conecte sua documentação aos agentes de IA do Zendesk através do servidor MCP integrado da Jamdesk. Nenhum código personalizado é necessário.
 
 <Steps>
   <Step title="Encontrar a URL do seu servidor MCP">
@@ -52,7 +52,7 @@ Os recursos de IA do Zendesk aceitam servidores MCP como fontes de conhecimento.
   <Step title="Adicionar o servidor MCP no Zendesk">
     No Zendesk Admin Center, acesse **AI Agents → Knowledge Sources → Add MCP Server**.
   </Step>
-  <Step title="Informar a URL do servidor">
+  <Step title="Inserir a URL do servidor">
     Cole a URL do seu servidor MCP: `https://your-project.jamdesk.app/_jd/mcp`
   </Step>
   <Step title="Verificar a conexão">
@@ -61,7 +61,7 @@ Os recursos de IA do Zendesk aceitam servidores MCP como fontes de conhecimento.
 </Steps>
 
 <Info>
-O servidor MCP expõe o mesmo índice de busca da API de Busca de Documentação. Use a API de Busca de Documentação (com uma chave `jd_live_`) quando precisar de acesso autenticado, limitação de taxa por chave ou controle de revogação.
+O servidor MCP expõe o mesmo índice de busca da API de busca de documentação. Use a API de busca de documentação (com uma chave `jd_live_`) quando precisar de acesso autenticado, limitação de taxa por chave ou controle de revogação.
 </Info>
 
 ---
@@ -122,8 +122,8 @@ async function answerFromDocs(userQuestion) {
 
   // 2. Pass context to Claude
   const message = await client.messages.create({
-    model: "claude-sonnet-4-5-20241022",
-    max_tokens: 1024,
+    model: "claude-sonnet-5-6",
+    max_tokens: 4096,
     messages: [
       {
         role: "user",
@@ -138,7 +138,8 @@ Question: ${userQuestion}`,
     ],
   });
 
-  return message.content[0].text;
+  // Thinking blocks can come before the text block
+  return message.content.find((block) => block.type === "text")?.text ?? "";
 }
 ```
 
@@ -146,7 +147,7 @@ Question: ${userQuestion}`,
 
 ## Bots do Slack
 
-Crie um comando de barra `/docs` no Slack que pesquisa na sua documentação e publica os resultados em qualquer canal.
+Crie um comando de barra `/docs` no Slack que pesquisa sua documentação e publica os resultados em qualquer canal.
 
 ```javascript
 import { App } from "@slack/bolt";
@@ -218,15 +219,15 @@ app.command("/docs", async ({ command, ack, respond }) => {
 })();
 ```
 
-Defina `JAMDESK_API_KEY` nas variáveis de ambiente do seu app do Slack. Nunca coloque a chave diretamente no código.
+Defina `JAMDESK_API_KEY` nas variáveis de ambiente do seu aplicativo Slack. Nunca insira a chave diretamente no código.
 
 ---
 
 ## Hospedagem em subcaminho (Cloudflare Worker)
 
-Se você usar [hospedagem em subcaminho](/pt/deploy/subpath-hosting) para servir sua documentação em um caminho do seu domínio (`/docs` por padrão, ou um subcaminho personalizado como `/help`), faça também o proxy da rota `/_api` pelo seu Cloudflare Worker.
+Se você usa [hospedagem em subcaminho](/pt/deploy/subpath-hosting) para servir sua documentação em um caminho do seu domínio (`/docs` por padrão, ou um subcaminho personalizado como `/help`), faça também o proxy da rota `/_api` pelo seu Cloudflare Worker.
 
-Adicione `/_api` ao array `PROXY_PATHS` do seu worker, usando o prefixo de caminho configurado no painel:
+Adicione `/_api` ao array `PROXY_PATHS` no seu worker, usando o prefixo de caminho configurado no painel:
 
 ```javascript
 const PROXY_PATHS = [
@@ -236,8 +237,8 @@ const PROXY_PATHS = [
 ];
 ```
 
-Requisições de busca para `yoursite.com/_api/search` (ou `yoursite.com/help/_api/search` em um subcaminho personalizado) passam então a alcançar o seu site de documentação do Jamdesk.
+As requisições de busca para `yoursite.com/_api/search` (ou `yoursite.com/help/_api/search` em um subcaminho personalizado) então chegam ao seu site de documentação Jamdesk.
 
 <Warning>
-A rota `/_api` exige autenticação com a sua chave de API `jd_live_`, independentemente de como a requisição é roteada. O proxy pelo Cloudflare não contorna a autenticação.
+A rota `/_api` exige autenticação com sua chave de API `jd_live_`, independentemente de como a requisição é roteada. O proxy pelo Cloudflare não contorna a autenticação.
 </Warning>
